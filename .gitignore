@@ -1,0 +1,81 @@
+
+
+
+# ===============================
+# Dependencies
+# ===============================
+node_modules/
+.pnpm-store/
+
+# ===============================
+# Playwright outputs
+# ===============================
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Saved login sessions (contain cookies/tokens)
+storageState.json
+*.auth.json
+.auth/
+
+# ===============================
+# Other report tools
+# ===============================
+allure-results/
+allure-report/
+reports/
+screenshots/
+videos/
+traces/
+downloads/
+
+# ===============================
+# TypeScript build output
+# ===============================
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# ===============================
+# Environment files / secrets
+# ===============================
+.env
+.env.*
+!.env.example
+
+# ===============================
+# Logs
+# ===============================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===============================
+# Coverage
+# ===============================
+coverage/
+.nyc_output/
+
+# ===============================
+# IDE / editor
+# ===============================
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ===============================
+# OS files
+# ===============================
+.DS_Store
+Thumbs.db
+desktop.ini

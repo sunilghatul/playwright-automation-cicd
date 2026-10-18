@@ -1,0 +1,32 @@
+{
+  "name": "pwframeworksessions",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:chrome": "npx playwright test --project=chromium",
+    "allure:generate": "npx allure generate allure-results --clean -o allure-report",
+    "allure:open": "npx allure open allure-report",
+    "allure:report": "npm run allure:generate && npm run allure:open",
+    "allure:clean": "rimraf allure-results allure-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.61.0",
+    "@types/node": "^25.9.5",
+    "allure-commandline": "^2.43.0",
+    "allure-playwright": "^3.10.0",
+    "dotenv": "^17.4.2",
+    "rimraf": "^6.1.3"
+  },
+  "dependencies": {
+    "csv": "^6.6.0",
+    "parser": "^0.1.4",
+    "xlsx": "^0.18.5"
+  }
+}
