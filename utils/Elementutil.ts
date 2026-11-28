@@ -1,245 +1,177 @@
-import { th } from '@faker-js/faker';
-import {Page, Locator} from '@playwright/test'
-import { url } from 'node:inspector';
-import { flushCompileCache } from 'node:module';
-import { text } from 'node:stream/consumers';
+import { Page, Locator } from '@playwright/test';
 
+/** A CSS/XPath selector string or a ready-made Playwright locator (getByRole, getByLabel, ...). */
+export type FlexibleLocator = string | Locator;
 
-type flexibleLocator = string | Locator;
+/**
+ * Thin wrapper around common Playwright element actions.
+ *
+ * Accepts either a selector string or a Locator, applies a default timeout,
+ * and logs each action so test output reads like a step-by-step trace.
+ */
 export class Elementutil {
+  private readonly page: Page;
+  private readonly defaultTimeout: number;
 
-    private page : Page;
-    private defaultTimeout :number = 30000;
+  constructor(page: Page, timeout: number = 30_000) {
+    this.page = page;
+    this.defaultTimeout = timeout;
+  }
 
-    
+  /**
+   * Converts a selector string to a Locator; returns a Locator unchanged.
+   */
+  getLocator(locator: FlexibleLocator): Locator {
+    return typeof locator === 'string' ? this.page.locator(locator) : locator;
+  }
 
-    constructor (page:Page, timeOut:number =30000)
-    {
-        this.page = page ;
-        this.defaultTimeout = timeOut;
-    }
+  /** Human-readable name of a locator, for logs. */
+  private describe(locator: FlexibleLocator): string {
+    return typeof locator === 'string' ? locator : String(locator);
+  }
 
-    /**
-     * this method to convert string to locator else it will return symmentic based locator
-     * @param locator 
-     * @returns 
-     */
-    public  getLocator (locator : flexibleLocator) : Locator {
-      
-        if(typeof locator === 'string')
-        {
-           return  this.page.locator(locator);
-        }
+  private log(message: string): void {
+    console.log(`[Elementutil] ${message}`);
+  }
 
-        return locator;
-      
-    }
+  // ========================== Actions ==========================
 
-    /**
-     * click on the element
-     * @param locator 
-     */
-    async click (locator : flexibleLocator) :Promise<void>
-{
-    await this.getLocator(locator).click();
-}
+  /** Clicks the element. */
+  async click(locator: FlexibleLocator): Promise<void> {
+    await this.getLocator(locator).click({ timeout: this.defaultTimeout });
+    this.log(`clicked ${this.describe(locator)}`);
+  }
 
-/**
- * double click on the element
- * @param locator 
- */
-    async DoubleClick (locator : flexibleLocator) :Promise<void>
-{
-    await this.getLocator(locator).dblclick();
-}
+  /** Double-clicks the element. */
+  async doubleClick(locator: FlexibleLocator): Promise<void> {
+    await this.getLocator(locator).dblclick({ timeout: this.defaultTimeout });
+    this.log(`double-clicked ${this.describe(locator)}`);
+  }
 
-/**
- * fill the text in element
- * @param locator 
- * @param text 
- */
-    async fill (locator : flexibleLocator, text:string) :Promise<void>
-{
-    await this.getLocator(locator).fill(text);
-    console.log(`filling the text in element : ${locator}`);
-}
+  /** Clears the field and fills it with the text. */
+  async fill(locator: FlexibleLocator, text: string): Promise<void> {
+    await this.getLocator(locator).fill(text, { timeout: this.defaultTimeout });
+    this.log(`filled ${this.describe(locator)}`);
+  }
 
-async pressSequentially (locator:flexibleLocator, text:string, delay:number=500) : Promise<void>
-{
-    await this.getLocator(locator).pressSequentially(text, {delay, timeout:this.defaultTimeout});
-    console.log(`typed text into an ${locator} with ${text}`);
-}
+  /** Types the text one key at a time, like a real user. */
+  async pressSequentially(locator: FlexibleLocator, text: string, delay: number = 100): Promise<void> {
+    await this.getLocator(locator).pressSequentially(text, { delay, timeout: this.defaultTimeout });
+    this.log(`typed into ${this.describe(locator)}`);
+  }
 
-async getText (locator:flexibleLocator) : Promise<string | null>
+  /** Hovers over the element. */
+  async hover(locator: FlexibleLocator): Promise<void> {
+    await this.getLocator(locator).hover({ timeout: this.defaultTimeout });
+    this.log(`hovered ${this.describe(locator)}`);
+  }
 
-{
-    const text = await this.getLocator(locator).textContent({timeout :this.defaultTimeout});
-    // Clean log handling if locator is an object
-    const locatorLog = typeof locator === 'string' ? locator : 'Locator Object';
-    console.log(`This is "${text}" for the ${locatorLog}`);
+  // ========================== Read values ==========================
+
+  /** Returns the element's textContent (includes hidden text). */
+  async getText(locator: FlexibleLocator): Promise<string | null> {
+    const text = await this.getLocator(locator).textContent({ timeout: this.defaultTimeout });
+    this.log(`text of ${this.describe(locator)}: "${text}"`);
     return text;
-}
+  }
 
+  /** Returns the element's rendered (visible) text, trimmed. */
+  async getInnerText(locator: FlexibleLocator): Promise<string> {
+    const innerText = await this.getLocator(locator).innerText({ timeout: this.defaultTimeout });
+    this.log(`inner text of ${this.describe(locator)}: "${innerText}"`);
+    return innerText.trim();
+  }
 
-/**
- * get inner text  
- * @param locator 
- * @returns 
- */
-async getInnerText (locator:flexibleLocator) : Promise<string | null>
+  /** Returns the rendered text of every element the locator matches. */
+  async getAllInnerTexts(locator: FlexibleLocator): Promise<string[]> {
+    const allText = await this.getLocator(locator).allInnerTexts();
+    this.log(`${allText.length} texts found for ${this.describe(locator)}`);
+    return allText;
+  }
 
-{
-    const innertext = await this.getLocator(locator).innerText({timeout :this.defaultTimeout});
-    console.log(`This is inner text : ${innertext}`)
-    return innertext.trim();
-}
+  /** Returns the value of the given attribute, or null when absent. */
+  async getAttributeValue(locator: FlexibleLocator, attributeName: string): Promise<string | null> {
+    return this.getLocator(locator).getAttribute(attributeName, { timeout: this.defaultTimeout });
+  }
 
-// Changed the dot to a comma, and added 'await'
-async getAttributeValueofElement(locator: flexibleLocator, attributeName: string): Promise<string | null> {
-    return await this.getLocator(locator).getAttribute(attributeName);
-}
+  /** Returns the current value of an input, textarea or select. */
+  async getInputValue(locator: FlexibleLocator): Promise<string> {
+    const value = await this.getLocator(locator).inputValue({ timeout: this.defaultTimeout });
+    this.log(`input value of ${this.describe(locator)}: "${value}"`);
+    return value;
+  }
 
-async getInputValue(locator: flexibleLocator): Promise<string | null> {
-    console.log(`This is input value`)
-    return await this.getLocator(locator).inputValue({timeout:this.defaultTimeout});
-}
+  // ========================== Visibility & state ==========================
 
-/**
-     * get all inner text
-     * @param locator 
-     * @returns 
-     */
-    async getAllInnerText (locator : flexibleLocator) : Promise<string[]>
-    {
-        const allText  : string []= await this.getLocator(locator).allInnerTexts();
-        console.log(`This is Allinner text :` ,  allText)
-        return allText;
+  /** Waits until the element is visible. Returns false instead of throwing on timeout. */
+  async waitForElementVisible(locator: FlexibleLocator, timeout: number = 5_000): Promise<boolean> {
+    try {
+      await this.getLocator(locator).waitFor({ state: 'visible', timeout });
+      return true;
+    } catch {
+      return false;
     }
+  }
 
-
-//======================== Element Visibility & state check==========================================
-
-/**
- * check if element is visible
- * @param locator 
- * @param timeout 
- * @returns 
- */
-async WaitForElementisVisible (locator:flexibleLocator, timeout:number = 5000) : Promise<boolean> {
-    try{
-     await this.getLocator(locator).waitFor({state: 'visible', timeout});
-     return true;
+  /** Waits until the element is attached to the DOM. Returns false instead of throwing on timeout. */
+  async isElementAttached(locator: FlexibleLocator, timeout: number = 5_000): Promise<boolean> {
+    try {
+      await this.getLocator(locator).waitFor({ state: 'attached', timeout });
+      return true;
+    } catch {
+      return false;
     }
-    catch{
-        return false;
-    }
+  }
 
-}
+  async isHidden(locator: FlexibleLocator): Promise<boolean> {
+    return this.getLocator(locator).isHidden();
+  }
 
-/**
- * check if element is hidden
- * @param locator 
- * @returns 
- */
- async isHidden (locator:flexibleLocator) : Promise<boolean> {
-        return await this.getLocator(locator).isHidden();
-    }
+  async isEnabled(locator: FlexibleLocator): Promise<boolean> {
+    return this.getLocator(locator).isEnabled({ timeout: this.defaultTimeout });
+  }
 
-    /**
- * check if element is enabled
- * @param locator 
- * @returns 
- */
-    async isEnabled (locator:flexibleLocator) : Promise<boolean> {
-        console.log(`This element is Enabled ${locator}`)
-        return await this.getLocator(locator).isEnabled();
-    }
+  async isDisabled(locator: FlexibleLocator): Promise<boolean> {
+    return this.getLocator(locator).isDisabled({ timeout: this.defaultTimeout });
+  }
 
-    /**
- * check if element is disabled
- * @param locator 
- * @returns 
- */
-     async isDisabled (locator:flexibleLocator) : Promise<boolean> {
-        return await this.getLocator(locator).isDisabled();
-    }
+  /**
+   * Hard wait. Prefer web-first assertions or waitForElementVisible;
+   * use this only for demos or genuinely time-based behaviour.
+   */
+  async sleep(timeout: number): Promise<void> {
+    await this.page.waitForTimeout(timeout);
+    this.log(`waited ${timeout} ms`);
+  }
 
+  // ========================== Dropdowns ==========================
 
-    /**
-     * wait for element is attached to the DOM
-     * @param locator 
-     * @param timeout 
-     * @returns 
-     */
-    async isElementAttached(locator:flexibleLocator, timeout:number = 5000) : Promise<boolean> {
-        try {
-         await this.getLocator(locator).waitFor({state:'attached', timeout});
-         console.log(`Element is attached `)
-         return true;
-        }
-        catch{
-            return false;
-        }
-    }
+  async selectByLabel(locator: FlexibleLocator, label: string): Promise<void> {
+    await this.getLocator(locator).selectOption({ label }, { timeout: this.defaultTimeout });
+    this.log(`selected "${label}" in ${this.describe(locator)}`);
+  }
 
-    async waitFOr (timeout:number): Promise<void>
-    {
-        await this.page.waitForTimeout(timeout);
-        console.log(`waited for ${timeout} ms`)
-    }
+  async selectByValue(locator: FlexibleLocator, value: string): Promise<void> {
+    await this.getLocator(locator).selectOption({ value }, { timeout: this.defaultTimeout });
+    this.log(`selected value "${value}" in ${this.describe(locator)}`);
+  }
 
-    /**
-     * wait for specific timeout
-     * @param timeout 
-     */
-    async sleep (timeout : number ) : Promise<void> {
-        this.page.waitForTimeout(timeout);
-        console.log(`waited for ${timeout}`)
-    }
+  async selectByIndex(locator: FlexibleLocator, index: number): Promise<void> {
+    await this.getLocator(locator).selectOption({ index }, { timeout: this.defaultTimeout });
+    this.log(`selected index ${index} in ${this.describe(locator)}`);
+  }
 
-    // ========================== Dropdown Utils==================
+  // ========================== Page info ==========================
 
-    async selectByLabel (locator:flexibleLocator, text:string) : Promise<void>{
-
-        await this.getLocator(locator).selectOption({label: text}, {timeout:this.defaultTimeout});
-        console.log(`selected option ${text} from the dropdown ${locator}`)
-    }
-
-     async selectByValue (locator:flexibleLocator, value:string) : Promise<void>{
-
-        await this.getLocator(locator).selectOption({value: value}, {timeout:this.defaultTimeout});
-        console.log(`selected option ${value} from the dropdown ${locator}`)
-    }
-
-    async selectByIndex (locator:flexibleLocator, index:number) : Promise<void>{
-
-        await this.getLocator(locator).selectOption({index: index}, {timeout:this.defaultTimeout});
-        console.log(`selected option ${index} from the dropdown ${locator}`)
-    }
-
-    //=========== getTitle, getUrl====================
-
-    async getTitle(): Promise<string> {
+  async getTitle(): Promise<string> {
     const title = await this.page.title();
-    console.log(`Current Page title is: ${title}`);
+    this.log(`page title: "${title}"`);
     return title;
-}
+  }
 
-async getUrl(): Promise<string> {
-    const url = this.page.url(); // page.url() is synchronous in Playwright
-    console.log(`Current Page url is: ${url}`);
+  getUrl(): string {
+    const url = this.page.url();
+    this.log(`page url: ${url}`);
     return url;
+  }
 }
-
-
-
-
-
-
-
-
-}
-
-
-
-

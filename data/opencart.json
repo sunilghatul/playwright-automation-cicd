@@ -1,0 +1,144 @@
+{
+  "titles": {
+    "home": "Your Store",
+    "register": "Register Account",
+    "login": "Account Login",
+    "myAccount": "My Account",
+    "forgottenPassword": "Forgot Your Password?",
+    "cart": "Shopping Cart",
+    "searchPrefix": "Search - ",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "headings": {
+    "accountCreated": "Your Account Has Been Created!",
+    "myAccount": "My Account",
+    "logout": "Account Logout",
+    "register": "Register Account"
+  },
+  "messages": {
+    "register": {
+      "firstNameRequired": "First Name must be between 1 and 32 characters!",
+      "lastNameRequired": "Last Name must be between 1 and 32 characters!",
+      "emailInvalid": "E-Mail Address does not appear to be valid!",
+      "telephoneRequired": "Telephone must be between 3 and 32 characters!",
+      "passwordLength": "Password must be between 4 and 20 characters!",
+      "passwordMismatch": "Password confirmation does not match password!",
+      "privacyPolicyRequired": "Warning: You must agree to the Privacy Policy!",
+      "emailAlreadyRegistered": "Warning: E-Mail Address is already registered!"
+    },
+    "login": {
+      "invalidCredentials": "Warning: No match for E-Mail Address and/or Password."
+    },
+    "forgottenPassword": {
+      "emailNotFound": "Warning: The E-Mail Address was not found in our records, please try again!"
+    },
+    "search": {
+      "noResults": "There is no product that matches the search criteria."
+    },
+    "cart": {
+      "empty": "Your shopping cart is empty!",
+      "addedPrefix": "Success: You have added ",
+      "addedSuffix": " to your shopping cart!"
+    }
+  },
+  "menuCategories": [
+    "Desktops",
+    "Laptops & Notebooks",
+    "Components",
+    "Tablets",
+    "Software",
+    "Phones & PDAs",
+    "Cameras",
+    "MP3 Players"
+  ],
+  "search": {
+    "validTerm": "MacBook",
+    "expectedResults": [
+      "MacBook",
+      "MacBook Air",
+      "MacBook Pro"
+    ],
+    "invalidTerm": "zzqq-not-a-product"
+  },
+  "products": {
+    "featured": "MacBook"
+  },
+  "currency": {
+    "code": "EUR",
+    "symbol": "€"
+  },
+  "invalidInputs": {
+    "email": "invalid-email",
+    "shortPassword": "abc",
+    "mismatchedPassword": "Mismatch@999",
+    "wrongPassword": "Wrong@9999",
+    "anyPassword": "Any@1234"
+  },
+  "footer": {
+    "linkCount": 16,
+    "columnHeadings": [
+      "Information",
+      "Customer Service",
+      "Extras",
+      "My Account"
+    ],
+    "privacyPolicyLink": "Privacy Policy"
+  },
+  "demo": {
+    "intentionallyWrongText": "Text that is not on the page"
+  },
+  "accountMenuLinks": [
+    "Login",
+    "Register",
+    "Forgotten Password",
+    "My Account",
+    "Address Book",
+    "Wish List",
+    "Order History",
+    "Downloads",
+    "Recurring payments",
+    "Reward Points",
+    "Returns",
+    "Transactions",
+    "Newsletter"
+  ],
+  "requiredFieldMarker": {
+    "content": "\"* \"",
+    "color": "rgb(255, 0, 0)"
+  },
+  "uiPages": {
+    "dropdowns": {
+      "path": "ui/dropdowns.html",
+      "selections": [
+        {
+          "placeholder": "Choose your preferred programming language",
+          "option": "Java"
+        },
+        {
+          "placeholder": "Choose your preferred web framework",
+          "option": "Angular"
+        },
+        {
+          "placeholder": "Select your database preference",
+          "option": "MongoDB"
+        }
+      ]
+    },
+    "webTable": {
+      "path": "ui/webtable.html",
+      "headers": [
+        "Username",
+        "User Role",
+        "Employee Name",
+        "Status"
+      ],
+      "user": {
+        "username": "Joe.Root",
+        "role": "ESS",
+        "employeeName": "Joe Root",
+        "status": "Enabled"
+      },
+      "secondUser": "Kevin.Mathews"
+    }
+  }
+}

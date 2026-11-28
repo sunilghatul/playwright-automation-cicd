@@ -1,23 +1,45 @@
 {
-  "name": "playwrightsessions",
+  "name": "playwright-automation-cicd",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "keywords": [],
-  "author": "",
+  "description": "UI test automation framework built with Playwright and TypeScript, with Page Objects, data-driven tests and a GitHub Actions CI pipeline.",
+  "private": true,
+  "author": "Sunil Ghatul",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sunilghatul/playwright-automation-cicd.git"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "e2e",
+    "page-object-model",
+    "github-actions"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:internal": "playwright test --grep-invert @external",
+    "test:external": "playwright test --grep @external",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
     "@types/node": "^25.9.1",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2"
-  },
-  "scripts": {
-    "test": "npx playwright test",
-    "test:headed": "npx playwright test --headed",
-    "test:ui": "npx playwright test --ui",
-    "test:debug": "npx playwright test --debug",
-    "test:report": "npx playwright show-report"
   },
   "dependencies": {
     "@faker-js/faker": "^10.4.0",

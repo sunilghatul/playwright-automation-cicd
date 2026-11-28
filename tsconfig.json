@@ -1,15 +1,32 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
     "strict": true,
+    "noEmit": true,
     "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["node", "@playwright/test"]
+    "noUnusedLocals": true,
+    "types": ["node"],
+    "paths": {
+      "@config/*": ["./config/*"],
+      "@utils/*": ["./utils/*"],
+      "@pages/*": ["./pages/*"],
+      "@fixtures/*": ["./fixtures/*"],
+      "@data/*": ["./data/*"]
+    }
   },
-  "include": ["tests/**/*.ts", "playwright.config.ts", "tests-examples/demo-todo-app.spec.ts", "tests/dataproviderjson.spec.tss"]
+  "include": [
+    "playwright.config.ts",
+    "config/**/*.ts",
+    "utils/**/*.ts",
+    "pages/**/*.ts",
+    "fixtures/**/*.ts",
+    "data/**/*.json",
+    "tests/**/*.ts"
+  ]
 }
