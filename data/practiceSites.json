@@ -1,0 +1,137 @@
+{
+  "calendar": {
+    "url": "https://seleniumpractise.blogspot.com/2016/08/how-to-handle-calendar-in-selenium.html",
+    "monthsAhead": 7,
+    "day": 18
+  },
+  "pagination": {
+    "url": "https://selectorshub.com/xpath-practice-page/",
+    "countryOnLaterPage": "Hong Kong",
+    "missingCountry": "Atlantis",
+    "repeatedCountry": "India"
+  },
+  "google": {
+    "url": "https://www.google.com",
+    "title": "Google"
+  },
+  "playwrightDev": {
+    "url": "https://playwright.dev/",
+    "titlePattern": "Playwright",
+    "installationHeading": "Installation"
+  },
+  "referer": "https://www.google.com",
+  "dialogs": {
+    "url": "https://testpages.eviltester.com/pages/basics/alerts-javascript/",
+    "promptAnswer": "Playwright Testing",
+    "alertMessage": "I am an alert box!",
+    "confirmMessage": "I am a confirm alert",
+    "promptMessage": "I prompt you",
+    "alertHandledResult": "You triggered and handled the alert dialog"
+  },
+  "basicAuth": {
+    "url": "https://the-internet.herokuapp.com/basic_auth",
+    "username": "admin",
+    "password": "admin",
+    "successMessage": "Congratulations! You must have the proper credentials."
+  },
+  "doubleClick": {
+    "url": "https://cps-check.com/double-click-test",
+    "expectedCount": "2"
+  },
+  "contextMenu": {
+    "url": "https://swisnl.github.io/jQuery-contextMenu/demo.html",
+    "options": [
+      "Edit",
+      "Cut",
+      "Copy",
+      "Paste",
+      "Delete",
+      "Quit"
+    ],
+    "optionToClick": "Copy",
+    "clickedAlert": "clicked: copy"
+  },
+  "dragAndDrop": {
+    "url": "https://testautomationcentral.com/demo/drag_and_drop.html",
+    "successMessage": "Dropped successfully!"
+  },
+  "orangeHrm": {
+    "url": "https://orangehrm.com/contact-sales",
+    "title": "Contact Sales | Get in Touch | HR Software | HRMS | OrangeHRM",
+    "contactSalesButtonColors": {
+      "background": "rgb(255, 123, 29)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "screenshotClip": {
+      "x": 0,
+      "y": 0,
+      "width": 700,
+      "height": 500
+    },
+    "videoSize": {
+      "width": 800,
+      "height": 700
+    }
+  },
+  "fileUpload": {
+    "url": "https://practice.expandtesting.com/upload",
+    "multipleUrl": "https://davidwalsh.name/demo/multiple-file-upload.php",
+    "successHeading": "File Uploaded!",
+    "files": [
+      "data/files/sample.txt",
+      "data/files/sample2.txt"
+    ],
+    "inMemoryFile": {
+      "name": "resume.txt",
+      "mimeType": "text/plain",
+      "content": "Resume generated inside the test - no file needed on disk."
+    }
+  },
+  "frameset": {
+    "url": "https://www.londonfreelance.org/courses/frames/index.html",
+    "frameCount": 8,
+    "frameNames": [
+      "main",
+      "navbar",
+      "content",
+      "bot"
+    ]
+  },
+  "nestedIframes": {
+    "url": "https://selectorshub.com/iframe-scenario/",
+    "values": [
+      "Sunil",
+      "Anil",
+      "Mauli"
+    ]
+  },
+  "shadowDom": {
+    "url": "https://selectorshub.com/iframe-in-shadow-dom/",
+    "pizza": "veg pizza",
+    "crushName": "Anil"
+  },
+  "svg": {
+    "url": "https://www.w3schools.com/graphics/svg_circle.asp"
+  },
+  "cricbuzz": {
+    "url": "https://www.cricbuzz.com/",
+    "blockedTitle": "Access Denied"
+  },
+  "freeCrm": {
+    "url": "https://classic.freecrm.com/",
+    "contact": {
+      "title": "Mr.",
+      "firstName": "Playwright",
+      "middleInitial": "Typescript",
+      "lastName": "Automation",
+      "suffix": "Jr.",
+      "addressType": "Shipping Address"
+    }
+  },
+  "newWindow": {
+    "url": "https://the-internet.herokuapp.com/windows",
+    "parentHeading": "Opening a new window",
+    "newWindowTitle": "New Window",
+    "tabsToOpen": 3
+  }
+}

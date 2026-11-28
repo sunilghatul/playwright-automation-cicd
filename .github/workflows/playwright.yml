@@ -1,81 +1,146 @@
-name: Playwright CI-CD Pipeline
+name: Playwright Tests
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
-
-  # 🔘 Manual Trigger: Clickable "Run workflow" button in the GitHub UI
+    branches: [main, master]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Which tests to run
+        type: choice
+        default: internal
+        options:
+          - internal # OpenCart demo store only (stable)
+          - external # third-party practice sites only
+          - all
+  schedule:
+    # Nightly at 00:30 UTC: full suite, including third-party sites.
+    - cron: '30 0 * * *'
 
-  # ⏰ Scheduled Trigger: Runs automatically every night at midnight UTC (5:30 AM IST)
-  # schedule:
-  #   - cron: '0 0 * * *'
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that is still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  RETRIES: 1
+  # Optional; only the FreeCRM test uses them and it skips when they are empty.
+  CRM_USERNAME: ${{ secrets.CRM_USERNAME }}
+  CRM_PASSWORD: ${{ secrets.CRM_PASSWORD }}
 
 jobs:
-  # ─── CI STAGE: TEST ENVIRONMENT ───
-  test:
-    timeout-minutes: 60
+  typecheck:
+    name: Typecheck
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  test:
+    name: Tests (${{ matrix.browser }})
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-        
-    # 📦 Ultimate Caching Layer: Stores node_modules AND browser binaries to stop repetitive downloads
-    - name: Cache Node Modules & Playwright Browsers
-      id: playwright-cache
-      uses: actions/cache@v4
-      with:
-        path: |
-          node_modules
-          ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-playwright-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
 
-    - name: Install dependencies
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
-      run: npm ci
-      
-    - name: Install Playwright Browsers
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
-      run: npx playwright install --with-deps
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
-    # 🛠️ OS Safeguard: Always maps system libraries to prevent WebKit/Firefox launch crashes
-    - name: Install Playwright Operating System Dependencies
-      run: npx playwright install-deps
-      
-    - name: Run Playwright tests
-      run: npx playwright test tests/describe.spec.ts --project=${{ matrix.browser }}
+      - name: Cache Playwright browsers
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
 
-    - name: Upload Playwright Report
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: playwright-report-${{ matrix.browser }}
-        path: playwright-report/
-        retention-days: 30
+      - name: Install browser and OS dependencies
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-  # ─── CD STAGE: CONTINUOUS DEPLOYMENT (NO MANUAL APPROVAL REQUIRED) ───
-  deploy:
-    name: Deploy to Production
-    needs: test # Ensures deployment ONLY triggers if all matrix browser tests pass successfully!
+      - name: Install OS dependencies only (browser restored from cache)
+        if: steps.browser-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.browser }}
+
+      - name: Choose test filter
+        id: filter
+        run: |
+          SUITE="${{ github.event.inputs.suite }}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then SUITE=all; fi
+          case "${SUITE:-internal}" in
+            internal) echo "args=--grep-invert @external" >> "$GITHUB_OUTPUT" ;;
+            external) echo "args=--grep @external" >> "$GITHUB_OUTPUT" ;;
+            all)      echo "args=" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Run Playwright tests
+        run: npx playwright test --project=${{ matrix.browser }} ${{ steps.filter.outputs.args }}
+
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.browser }}
+          path: blob-report/
+          retention-days: 7
+
+      - name: Upload traces and videos of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7
+
+  report:
+    name: Merge HTML report
+    needs: test
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
 
-    - name: Deploying App Live
-      run: |
-        echo "🚀 Playwright Automation Tests Passed with flying colors!"
-        echo "🌐 Initiating Continuous Deployment sequence..."
-        echo "📦 Shipping production bundles to the cloud servers..."
+      - name: Download blob reports
+        uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
 
+      - name: Merge into one HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
 
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30

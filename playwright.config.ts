@@ -1,47 +1,42 @@
 import { defineConfig, devices } from '@playwright/test';
+import { ENV } from './config/env';
+
+const isCI = !!process.env.CI;
 
 export default defineConfig({
   testDir: './tests',
-  // Changed to false for CI stability against public practice endpoints
-  fullyParallel: false, 
-  forbidOnly: !!process.env.CI,
-  
-  // 🎯 FIXED: Changed from 2 to 0 so it fails fast in CI instead of looping forever
-  retries: process.env.CI ? 0 : 0, 
-  workers: process.env.CI ? 1 : undefined,
-  
-  /* Give each test a strict maximum of 35 seconds to execute */
-  timeout: 35000,
-  expect: {
-    timeout: 5000,
-  },
+  outputDir: './test-results',
 
-  reporter: [
-    ['html', { outputFolder: 'playwright-report' }]
-  ],
+  // Tests target public practice sites, so they run one file at a time to avoid rate limiting.
+  fullyParallel: false,
+  forbidOnly: isCI,
+  retries: ENV.retries,
+  // Capped locally too: several heavy practice pages at once overload the machine and the sites.
+  workers: isCI ? 1 : 3,
+
+  timeout: 35_000,
+  expect: { timeout: 5_000 },
+
+  // In CI each browser job writes a blob report; a final job merges them into one HTML report.
+  reporter: isCI
+    ? [['github'], ['list'], ['blob']]
+    : [['list'], ['html', { open: 'never' }]],
 
   use: {
-    headless: process.env.CI ? true : true, // 👈 Kept your smart toggle!
+    baseURL: ENV.baseUrl,
+    headless: ENV.headless,
     screenshot: 'only-on-failure',
-    trace: 'on',
-    
-    // 🛡️ Network Guards: Prevent hanging if the practice site gets slow
-    actionTimeout: 10000,
-    navigationTimeout: 15000, 
+    trace: 'retain-on-failure',
+    video: 'retain-on-failure',
+
+    // Network guards: fail fast instead of hanging when a practice site is slow.
+    actionTimeout: 10_000,
+    navigationTimeout: 15_000,
   },
 
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
 });
