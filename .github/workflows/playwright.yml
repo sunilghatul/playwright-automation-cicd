@@ -56,7 +56,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # Add firefox and webkit here to test them too.
+        browser: [chromium]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

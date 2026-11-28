@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Node](https://img.shields.io/badge/Node-%3E%3D20.12-339933?logo=node.js&logoColor=white)
 
-This is a UI test automation framework built with **Playwright** and **TypeScript**. It includes Page Objects, custom fixtures, data-driven tests, API-assisted setup, and a GitHub Actions pipeline that runs every test in Chromium, Firefox and WebKit.
+This is a UI test automation framework built with **Playwright** and **TypeScript**. It includes Page Objects, custom fixtures, data-driven tests, API-assisted setup, and a GitHub Actions pipeline. Tests run in Chromium, Firefox and WebKit locally; CI runs Chromium.
 
 Each browser runs **114 tests**:
 - **80 tests** cover the [OpenCart demo store](https://naveenautomationlabs.com/opencart/): registration, login, search, cart and the home page, with both positive and negative cases.
@@ -36,7 +36,7 @@ Each browser runs **114 tests**:
 | Language | TypeScript (strict, path aliases) |
 | Test data | JSON, CSV (`csv-parse`) and generated data (`@faker-js/faker`) |
 | Config | `.env` loaded with Node's built-in `process.loadEnvFile` (no extra package) |
-| CI | GitHub Actions: typecheck, then a 3-browser matrix and a merged HTML report |
+| CI | GitHub Actions: typecheck, then a browser matrix (Chromium) and an HTML report |
 
 ## Getting started
 
@@ -238,9 +238,7 @@ Other key settings in [`playwright.config.ts`](playwright.config.ts):
 The workflow is in [`.github/workflows/playwright.yml`](.github/workflows/playwright.yml).
 
 ```
-typecheck ──► tests (chromium) ──┐
-          ├─► tests (firefox)  ──┼──► merge HTML report
-          └─► tests (webkit)   ──┘
+typecheck ──► tests (chromium) ──► HTML report
 ```
 
 | Trigger | Suite |
@@ -249,10 +247,12 @@ typecheck ──► tests (chromium) ──┐
 | Nightly, 00:30 UTC | `all` |
 | Manual ("Run workflow") | Your choice: `internal`, `external` or `all` |
 
+CI runs Chromium only, to keep runs short. To add Firefox and WebKit, extend `matrix.browser` in the workflow; the report job already merges any number of browsers.
+
 The pipeline also:
 - Caches npm packages and Playwright browsers.
 - Cancels a run still in progress when a new commit is pushed to the same branch.
-- Keeps running the other browsers when one fails.
+- Keeps running the other browsers when one fails (once more than one is in the matrix).
 - Uploads traces and videos of failed tests.
 
 To run the CRM test in CI, add `CRM_USERNAME` and `CRM_PASSWORD` as repository secrets.
@@ -260,7 +260,7 @@ To run the CRM test in CI, add `CRM_USERNAME` and `CRM_PASSWORD` as repository s
 ## Reports and debugging
 
 - **Locally:** run `npm run report` after a run to open the HTML report. For a failed test it shows the screenshot, video and trace.
-- **In CI:** open the workflow run and download the **`playwright-report`** artifact. It combines all three browsers in one report. Unzip it and run:
+- **In CI:** open the workflow run and download the **`playwright-report`** artifact. It merges the results of every browser in the matrix into one report. Unzip it and run:
 
   ```bash
   npx playwright show-report playwright-report
