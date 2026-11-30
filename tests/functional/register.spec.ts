@@ -6,7 +6,8 @@ import appData from '@data/opencart.json';
 const { titles, headings, invalidInputs } = appData;
 const messages = appData.messages.register;
 
-test.describe('Registration', () => {
+// @creates-data: these tests register new accounts, so the PROD stage skips this file.
+test.describe('Registration', { tag: '@creates-data' }, () => {
   test.beforeEach(async ({ registerPage, page }) => {
     await registerPage.open();
     await expect(page).toHaveTitle(titles.register);

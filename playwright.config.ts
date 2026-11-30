@@ -1,11 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 import { ENV } from './config/env';
 
-const isCI = !!process.env.CI;
+const isJenkins = !!process.env.JENKINS_URL;
+const isCI = !!process.env.CI || isJenkins;
+
+// Jenkins runs several environments in one build, so each one writes to its own folder: reports/<env>/...
+const jenkinsReports = `reports/${ENV.name}`;
 
 export default defineConfig({
   testDir: './tests',
-  outputDir: './test-results',
+  outputDir: isJenkins ? `${jenkinsReports}/test-results` : './test-results',
 
   // Tests target public practice sites, so they run one file at a time to avoid rate limiting.
   fullyParallel: false,
@@ -18,9 +22,17 @@ export default defineConfig({
   expect: { timeout: 5_000 },
 
   // In CI each browser job writes a blob report; a final job merges them into one HTML report.
-  reporter: isCI
-    ? [['github'], ['list'], ['blob']]
-    : [['list'], ['html', { open: 'never' }]],
+  // Jenkins publishes the HTML and Allure reports and reads JUnit XML for its test trend.
+  reporter: isJenkins
+    ? [
+        ['list'],
+        ['html', { open: 'never', outputFolder: `${jenkinsReports}/html` }],
+        ['junit', { outputFile: `${jenkinsReports}/junit.xml` }],
+        ['allure-playwright', { resultsDir: `${jenkinsReports}/allure-results`, environmentInfo: { TEST_ENV: ENV.name, BASE_URL: ENV.baseUrl } }],
+      ]
+    : isCI
+      ? [['github'], ['list'], ['blob']]
+      : [['list'], ['html', { open: 'never' }]],
 
   use: {
     baseURL: ENV.baseUrl,
