@@ -5,7 +5,8 @@ import appData from '@data/opencart.json';
 
 const { titles, headings, invalidInputs, messages } = appData;
 
-test.describe('Login', () => {
+// @creates-data: every run registers a new account, so the PROD stage skips this file.
+test.describe('Login', { tag: '@creates-data' }, () => {
   let registeredUser: RegisterUser;
 
   // Create the account over HTTP: faster and more stable than going through the registration UI.
