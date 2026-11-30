@@ -16,7 +16,7 @@
 // Jenkins setup this file expects:
 //   Plugins: Pipeline, NodeJS, Credentials Binding, JUnit, HTML Publisher, Allure,
 //            Email Extension, Slack Notification, Timestamper
-//   Tools (Manage Jenkins > Tools): NodeJS "NodeJS26", Allure Commandline "Allure", JDK "JDK21"
+//   Tools (Manage Jenkins > Tools): NodeJS "NodeJS26", Allure Commandline "Allure", JDK "JDK-21"
 //   Email: SMTP configured under Extended E-mail Notification. Slack: workspace + token configured.
 //   HTML reports render blank under Jenkins' default Content-Security-Policy. Relax it in Manage Jenkins >
 //   Script Console: System.setProperty("hudson.model.DirectoryBrowserSupport.CSP", "")  (resets on restart)
@@ -28,7 +28,7 @@ pipeline {
     tools {
         nodejs 'NodeJS26'
         allure 'Allure'
-        jdk 'JDK21'          // the Allure command line needs Java
+        jdk 'JDK-21'          // the Allure command line needs Java
     }
 
     parameters {
