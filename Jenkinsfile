@@ -17,7 +17,8 @@
 //   Plugins: Pipeline, NodeJS, Credentials Binding, JUnit, HTML Publisher, Allure,
 //            Email Extension, Slack Notification, Timestamper
 //   Tools (Manage Jenkins > Tools): NodeJS "NodeJS26", Allure Commandline "Allure", JDK "JDK-21"
-//   Email: SMTP configured under Extended E-mail Notification. Slack: workspace + token configured.
+//   Email: SMTP and "Default Recipients" set under Manage Jenkins > System > Extended E-mail Notification.
+//   Slack: workspace + token configured.
 //   HTML reports render blank under Jenkins' default Content-Security-Policy. Relax it in Manage Jenkins >
 //   Script Console: System.setProperty("hudson.model.DirectoryBrowserSupport.CSP", "")  (resets on restart)
 // =====================================================================
@@ -38,7 +39,6 @@ pipeline {
     environment {
         CI = 'true'
         SLACK_CHANNEL = '#general'
-        EMAIL_RECIPIENTS = ''       // TODO: comma-separated addresses; email is skipped while empty
     }
 
     options {
@@ -112,7 +112,7 @@ pipeline {
                 // Notifications never fail the build: a broken Slack/SMTP setup only logs a warning.
                 try {
                     slackSend(
-                        channel: env.SLACK_CHANNEL,
+                        channel: '#all-sunil-g',
                         color: status == 'SUCCESS' ? 'good' : (status == 'UNSTABLE' ? 'warning' : 'danger'),
                         message: """*Playwright pipeline* ${emoji} ${status}
 *Job:* ${env.JOB_NAME} #${env.BUILD_NUMBER}
@@ -124,13 +124,13 @@ pipeline {
                     echo "Slack notification failed: ${err.message}"
                 }
 
-                if (env.EMAIL_RECIPIENTS?.trim()) {
-                    try {
-                        emailext(
-                            to: env.EMAIL_RECIPIENTS,
-                            subject: "Playwright pipeline ${emoji} ${status} - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                            mimeType: 'text/html',
-                            body: """<html><body style="font-family: Arial, sans-serif;">
+                // Sends to "Default Recipients" in Manage Jenkins > System > Extended E-mail Notification.
+                try {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "Playwright pipeline ${emoji} ${status} - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                        mimeType: 'text/html',
+                        body: """<html><body style="font-family: Arial, sans-serif;">
 <h2>${emoji} Playwright pipeline: ${status}</h2>
 <table cellpadding="6" style="border-collapse: collapse;">
   <tr><td><b>Job</b></td><td>${env.JOB_NAME} #${env.BUILD_NUMBER}</td></tr>
@@ -140,12 +140,9 @@ pipeline {
 </table>
 <p><a href="${env.BUILD_URL}">Open build and reports</a> | <a href="${env.BUILD_URL}console">Console log</a></p>
 </body></html>"""
-                        )
-                    } catch (err) {
-                        echo "Email notification failed: ${err.message}"
-                    }
-                } else {
-                    echo 'EMAIL_RECIPIENTS is empty; skipping email.'
+                    )
+                } catch (err) {
+                    echo "Email notification failed: ${err.message}"
                 }
             }
         }
