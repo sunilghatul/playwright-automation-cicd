@@ -38,7 +38,6 @@ pipeline {
 
     environment {
         CI = 'true'
-        SLACK_CHANNEL = '#general'
     }
 
     options {
@@ -118,7 +117,7 @@ pipeline {
 *Job:* ${env.JOB_NAME} #${env.BUILD_NUMBER}
 *Browser:* ${params.BROWSER} | *PROD:* ${prod}
 *Duration:* ${duration}
-<${env.BUILD_URL}|Open build and reports> | <${env.BUILD_URL}console|Console log>"""
+<${env.BUILD_URL}|Open build> | <${env.BUILD_URL}QA_20Regression_20-_20Allure_20Report/|QA Allure Report> | <${env.BUILD_URL}PROD_20Smoke_20-_20Allure_20Report/|PROD Allure Report> | <${env.BUILD_URL}console|Console log>"""
                     )
                 } catch (err) {
                     echo "Slack notification failed: ${err.message}"
@@ -126,19 +125,36 @@ pipeline {
 
                 // Sends to "Default Recipients" in Manage Jenkins > System > Extended E-mail Notification.
                 try {
+                    // TEST_COUNTS and FAILED_TESTS are Email Extension tokens. The \$ stops Groovy from
+                    // reading them, so the email plugin fills them in from the junit results.
                     emailext(
                         to: '$DEFAULT_RECIPIENTS',
-                        subject: "Playwright pipeline ${emoji} ${status} - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                        subject: "Automation Test Report ${emoji} ${status} - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                         mimeType: 'text/html',
+                        attachmentsPattern: 'reports/email/*.html',
                         body: """<html><body style="font-family: Arial, sans-serif;">
+<p>Hi,</p>
+<p>Please find the automation test results for build <b>#${env.BUILD_NUMBER}</b> below.
+The full Allure report for each environment is attached: download the HTML file and open it in any browser.</p>
 <h2>${emoji} Playwright pipeline: ${status}</h2>
+<table border="1" cellpadding="6" style="border-collapse: collapse;">
+  <tr style="background:#f2f2f2"><th>Total</th><th>Passed</th><th>Failed</th><th>Skipped</th></tr>
+  <tr>
+    <td align="center">\${TEST_COUNTS,var="total"}</td>
+    <td align="center" style="color:green"><b>\${TEST_COUNTS,var="pass"}</b></td>
+    <td align="center" style="color:red"><b>\${TEST_COUNTS,var="fail"}</b></td>
+    <td align="center">\${TEST_COUNTS,var="skip"}</td>
+  </tr>
+</table>
+<br>
 <table cellpadding="6" style="border-collapse: collapse;">
   <tr><td><b>Job</b></td><td>${env.JOB_NAME} #${env.BUILD_NUMBER}</td></tr>
   <tr><td><b>Browser</b></td><td>${params.BROWSER}</td></tr>
   <tr><td><b>Environments</b></td><td>DEV smoke, QA regression, STAGE smoke, PROD smoke (${prod})</td></tr>
   <tr><td><b>Duration</b></td><td>${duration}</td></tr>
 </table>
-<p><a href="${env.BUILD_URL}">Open build and reports</a> | <a href="${env.BUILD_URL}console">Console log</a></p>
+<p><b>Failed tests:</b><br>\${FAILED_TESTS}</p>
+<p>Regards,<br>QA Automation</p>
 </body></html>"""
                     )
                 } catch (err) {
@@ -169,6 +185,13 @@ def publishReports(String testEnv, String title) {
     junit allowEmptyResults: true, testResults: "${base}/junit.xml"
     try {
         runCmd "allure generate ${base}/allure-results --clean -o ${base}/allure-report"
+        // allurerc.mjs makes this a single self-contained HTML file. Copy it with a clear name
+        // into reports/email/ so the email step can attach it, e.g. Allure-QA-Build-12.html
+        def single = "${base}/allure-report/index.html"
+        if (fileExists(single)) {
+            writeFile file: "reports/email/Allure-${testEnv.toUpperCase()}-Build-${env.BUILD_NUMBER}.html",
+                      text: readFile(file: single, encoding: 'UTF-8'), encoding: 'UTF-8'
+        }
     } catch (err) {
         echo "Allure report not generated for ${testEnv}: ${err.message}"
     }
