@@ -184,8 +184,8 @@ def publishReports(String testEnv, String title) {
     def base = "reports/${testEnv}"
     junit allowEmptyResults: true, testResults: "${base}/junit.xml"
     try {
-        runCmd "allure generate ${base}/allure-results --clean -o ${base}/allure-report"
-        // allurerc.mjs makes this a single self-contained HTML file. Copy it with a clear name
+        runCmd "npx allure awesome ${base}/allure-results --single-file -o ${base}/allure-report"
+        // The report is a single self-contained HTML file. Copy it with a clear name
         // into reports/email/ so the email step can attach it, e.g. Allure-QA-Build-12.html
         def single = "${base}/allure-report/index.html"
         if (fileExists(single)) {
